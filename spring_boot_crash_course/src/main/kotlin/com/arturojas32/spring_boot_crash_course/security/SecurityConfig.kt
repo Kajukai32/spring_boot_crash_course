@@ -1,0 +1,22 @@
+package com.arturojas32.spring_boot_crash_course.security
+
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.config.http.SessionCreationPolicy
+import org.springframework.security.web.SecurityFilterChain
+
+@Configuration
+class SecurityConfig {
+    @Bean
+    fun filterChain(httpSecurity: HttpSecurity): SecurityFilterChain {
+        return httpSecurity.csrf { csrfConfigurer ->
+            csrfConfigurer.disable()
+        }.sessionManagement { sessionM ->
+            sessionM.sessionCreationPolicy(
+                SessionCreationPolicy.STATELESS
+            )
+        }.build()
+    }
+
+}

@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.arturojas32"
-version = "0.0.1-SNAPSHOT"
+version = "4.1.1"
 
 java {
 	toolchain {
@@ -27,7 +27,7 @@ dependencies {
 //	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
 //	testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
 //	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-	implementation("org.springframework.boot:spring-boot-starter-web")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springframework.boot:spring-boot-starter-data-mongodb")
 	implementation("org.springframework.boot:spring-boot-starter-data-mongodb-reactive")
 	implementation("org.springframework.boot:spring-boot-starter-security")
