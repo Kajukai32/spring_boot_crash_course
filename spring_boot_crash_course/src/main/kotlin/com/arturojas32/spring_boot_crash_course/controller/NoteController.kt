@@ -4,6 +4,9 @@ import com.arturojas32.spring_boot_crash_course.mappers.toNoteResponse
 import com.arturojas32.spring_boot_crash_course.remote.database.model.NoteMDB
 import com.arturojas32.spring_boot_crash_course.remote.database.repository.NoteMDBRepository
 import org.bson.types.ObjectId
+import org.springframework.security.access.AccessDeniedException
+import org.springframework.security.authentication.BadCredentialsException
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.*
 import java.time.Instant
 
@@ -34,6 +37,7 @@ class NoteController(
         @RequestBody
         body: NoteRequest
     ): NoteResponse {
+        val ownerId = SecurityContextHolder.getContext().authentication?.principal as String
         val note = noteMDBRepository.save(
             NoteMDB(
                 id = body.id?.let {
@@ -41,7 +45,7 @@ class NoteController(
                 } ?: ObjectId(),
                 title = body.title,
                 content = body.content,
-                ownerId = ObjectId(),
+                ownerId = ObjectId(ownerId),
                 color = body.color,
                 createdAt = Instant.now()
             )
@@ -52,20 +56,31 @@ class NoteController(
 
     //GET https://localhost:8085/notes?ownerId=01 -> the request without security would be like this one(anyone who has access to another user id could fake a post or even delete or edit)
     @GetMapping
-    fun findByOwnerId(
-        @RequestParam(required = true) ownerId: String
-    ): List<NoteResponse> {
+    fun findByOwnerId(): List<NoteResponse> {
 
+        val ownerId = SecurityContextHolder.getContext().authentication?.let { it.principal as String }
+        if (ownerId == null) {
+            throw BadCredentialsException("Invalid credentials.")
+        }
         val notes = noteMDBRepository.findNoteByOwnerId(ownerId = ObjectId(ownerId))
 
         return notes.map { note ->
             note.toNoteResponse()
         }
     }
+
     //DELETE http://localhost:8085/notes/123
     @DeleteMapping(path = ["/{id}"])
     fun deleteNote(@PathVariable id: String) {
-        noteMDBRepository.deleteById(ObjectId(id))
+        val note = noteMDBRepository.findById(ObjectId(id))
+            .orElseThrow { IllegalArgumentException("No note found with id $id") }
+        val ownerId = SecurityContextHolder.getContext().authentication?.principal as String
+        if (note.ownerId == ObjectId(ownerId)) {
+            noteMDBRepository.deleteById(ObjectId(id))
+        } else {
+            throw AccessDeniedException("Access denied")
+        }
+
     }
 
 
