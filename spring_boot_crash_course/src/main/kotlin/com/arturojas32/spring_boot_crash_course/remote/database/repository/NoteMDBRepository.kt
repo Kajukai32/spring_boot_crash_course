@@ -7,4 +7,5 @@ import org.springframework.data.mongodb.repository.MongoRepository
 interface NoteMDBRepository : MongoRepository<NoteMDB, ObjectId> {
 
     fun findNoteByOwnerId(ownerId: ObjectId): List<NoteMDB>
+
 }

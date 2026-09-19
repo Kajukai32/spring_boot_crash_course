@@ -1,6 +1,10 @@
 package com.arturojas32.spring_boot_crash_course.controller
 
 import com.arturojas32.spring_boot_crash_course.security.AuthService
+import jakarta.validation.Valid
+import jakarta.validation.constraints.Email
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Pattern
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -11,11 +15,22 @@ import org.springframework.web.bind.annotation.RestController
 class AuthController(
     private val authService: AuthService,
 ) {
-    data class AuthRequest(val email: String, val password: String)
+    data class AuthRequest(
+        @field:Email(message = "Invalid email.")
+        val email: String,
+        @field:Pattern(
+            regexp = "^(?=.*[A-Za-z])(?=.*\\d).{9,}\$",
+            message = "A valid password must be at least 9 long, and mix numbers and letters"
+        )
+        val password: String
+    )
+
     data class RefreshRequest(val refreshToken: String)
 
     @PostMapping("/register")
-    fun register(@RequestBody body: AuthRequest) {
+    fun register(
+        @Valid @RequestBody body: AuthRequest
+    ) {
         authService.registerUser(body.email, body.password)
     }
 
