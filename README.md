@@ -1,6 +1,6 @@
 # Spring Boot Crash Course
 
-A notes REST API built with Kotlin and Spring Boot, from Philipp Lackner's "Spring Boot Crash Course" YouTube tutorial (extended with JWT authentication and refresh-token rotation).
+A notes REST API built with Kotlin and Spring Boot, from Philipp Lackner's "Spring Boot Crash Course" YouTube tutorial.
 
 ## Stack
 
